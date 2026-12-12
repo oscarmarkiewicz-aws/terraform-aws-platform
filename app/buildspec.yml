@@ -1,0 +1,19 @@
+version: 0.2
+
+# Environment variables set on the CodeBuild project: AWS_ACCOUNT_ID, ECR_REPOSITORY_URL.
+# IMAGE_TAG can be passed with start-build; by default it is a short hash of the source files.
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR"
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "${ECR_REPOSITORY_URL%%/*}"
+      - IMAGE_TAG="${IMAGE_TAG:-$(find . -type f -not -path './node_modules/*' | sort | xargs sha256sum | sha256sum | cut -c1-7)}"
+      - echo "Image tag $IMAGE_TAG"
+  build:
+    commands:
+      - docker build --platform linux/amd64 -t "$ECR_REPOSITORY_URL:$IMAGE_TAG" -t "$ECR_REPOSITORY_URL:latest" .
+  post_build:
+    commands:
+      - docker push "$ECR_REPOSITORY_URL:$IMAGE_TAG"
+      - docker push "$ECR_REPOSITORY_URL:latest"
+      - echo "Pushed $ECR_REPOSITORY_URL:$IMAGE_TAG"

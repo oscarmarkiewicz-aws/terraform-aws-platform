@@ -7,3 +7,9 @@
 *.tfstate.*
 tfplan
 crash.log
+
+# Node.js
+node_modules/
+
+# Build artifacts
+*.zip

@@ -9,6 +9,7 @@ AWS platform built with **Terraform**: reusable modules, separate environments a
 Each layer has its own Terraform state and its own documentation.
 
 1. **[Network](docs/01-network.md)**: VPC across 2 AZs, public/private subnets, NAT Gateway per AZ, remote state in S3
+2. **[Application](docs/02-app.md)**: Node.js API on ECS Fargate behind an ALB, RDS PostgreSQL, image built in CodeBuild and stored in ECR
 
 ---
 
@@ -16,6 +17,7 @@ Each layer has its own Terraform state and its own documentation.
 
 ```text
 terraform-aws-platform/
+├── app/                    # Sample Node.js API, Dockerfile, CodeBuild buildspec
 ├── bootstrap/              # S3 bucket for remote state (run once, local state)
 ├── modules/                # Reusable modules
 ├── envs/
@@ -45,6 +47,7 @@ terraform-aws-platform/
 | --- | --- |
 | Terraform | 1.17.3 |
 | AWS provider | `hashicorp/aws ~> 6.0` |
+| Docker | Not needed locally, images are built in AWS CodeBuild |
 
 ---
 
@@ -59,6 +62,6 @@ terraform-aws-platform/
 
 ## Next steps
 
-- Application layer on top of the network (containers, load balancer, database)
-- `prod` environment from the same modules
+- HTTPS with an ACM certificate and a custom domain in Route 53
+- Apply the `prod` environment (network is planned, app is validated)
 - CI/CD: `plan` on pull request, `apply` after merge
